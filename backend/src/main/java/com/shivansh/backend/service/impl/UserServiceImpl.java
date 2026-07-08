@@ -4,6 +4,7 @@ import com.shivansh.backend.dto.LoginRequestDto;
 import com.shivansh.backend.dto.LoginResponseDto;
 import com.shivansh.backend.dto.UserRequestDto;
 import com.shivansh.backend.dto.UserResponseDto;
+import com.shivansh.backend.entity.Role;
 import com.shivansh.backend.entity.User;
 import com.shivansh.backend.repository.UserRepository;
 import com.shivansh.backend.service.UserService;
@@ -54,7 +55,7 @@ public class UserServiceImpl implements UserService {
         User existingUser = userRepository.findById(id).orElseThrow(() -> new RuntimeException("User with id " + id + " not found"));
         existingUser.setName(request.getName());
         existingUser.setEmail(request.getEmail());
-        existingUser.setPassword(request.getPassword());
+        existingUser.setPassword(passwordEncoder.encode(request.getPassword()));
 
         User savedUser = userRepository.save(existingUser);
 
@@ -80,6 +81,7 @@ public class UserServiceImpl implements UserService {
         user.setName(request.getName());
         user.setEmail(request.getEmail());
         user.setPassword(passwordEncoder.encode(request.getPassword()));
+        user.setRole(Role.USER);
 
         return user;
     }
