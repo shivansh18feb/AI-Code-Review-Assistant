@@ -1,4 +1,4 @@
-package com.shivansh.backend.dto;
+package com.shivansh.backend.dto.response;
 
 public class LoginResponseDto {
     private String token;

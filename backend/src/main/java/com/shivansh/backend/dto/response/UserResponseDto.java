@@ -1,4 +1,4 @@
-package com.shivansh.backend.dto;
+package com.shivansh.backend.dto.response;
 
 public class UserResponseDto {
     private Long id;

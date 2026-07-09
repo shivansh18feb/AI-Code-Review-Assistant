@@ -1,10 +1,9 @@
 package com.shivansh.backend.controller;
 
-import com.shivansh.backend.dto.LoginRequestDto;
-import com.shivansh.backend.dto.LoginResponseDto;
-import com.shivansh.backend.dto.UserRequestDto;
-import com.shivansh.backend.dto.UserResponseDto;
-import com.shivansh.backend.entity.User;
+import com.shivansh.backend.dto.request.LoginRequestDto;
+import com.shivansh.backend.dto.response.LoginResponseDto;
+import com.shivansh.backend.dto.request.UserRequestDto;
+import com.shivansh.backend.dto.response.UserResponseDto;
 import com.shivansh.backend.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
