@@ -1,4 +1,7 @@
 package com.shivansh.backend.service;
 
-public class DashboardService {
+import com.shivansh.backend.dto.response.DashboardStatsResponse;
+
+public interface DashboardService {
+    DashboardStatsResponse getDashboardStats();
 }

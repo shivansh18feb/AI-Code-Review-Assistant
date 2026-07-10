@@ -1,8 +1,8 @@
 package com.shivansh.backend.exception;
 
-public class OllamaUnavilableException extends RuntimeException{
+public class OllamaUnavailableException extends RuntimeException{
 
-    public OllamaUnavilableException(String message){
+    public OllamaUnavailableException(String message){
         super(message);
     }
 }

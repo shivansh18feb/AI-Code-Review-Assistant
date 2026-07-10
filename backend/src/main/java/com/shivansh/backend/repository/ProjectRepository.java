@@ -11,4 +11,6 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     List<Project> findByUser_Id(Long userId);
 
     Optional<Project> findByIdAndUser_Id(Long projectId, Long userId);
+
+    Long countByUser_Id(Long userId);
 }

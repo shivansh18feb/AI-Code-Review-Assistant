@@ -1,4 +1,7 @@
 package com.shivansh.backend.exception;
 
-public class ReviewNotFoundException {
+public class ReviewNotFoundException extends RuntimeException{
+    public ReviewNotFoundException(String message){
+        super(message);
+    }
 }
