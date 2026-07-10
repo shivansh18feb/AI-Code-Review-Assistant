@@ -16,6 +16,7 @@ import {
 import { generateAiReview } from "../../services/reviewService";
 
 function UploadCode() {
+
   const [projects, setProjects] = useState([]);
   const [selectedProject, setSelectedProject] = useState("");
 
@@ -25,7 +26,7 @@ function UploadCode() {
     content: "",
   });
 
-  const [files, setFiles] = useState([]);
+  const [files, setFiles] =useState([]);
 
   const [showViewModal, setShowViewModal] = useState(false);
   const [selectedFile, setSelectedFile] = useState(null);
@@ -33,7 +34,8 @@ function UploadCode() {
   const [showReviewModal, setShowReviewModal] = useState(false);
   const [review, setReview] = useState(null);
 
-  const [reviewing, setReviewing] = useState(false);
+  // ✅ Changed from boolean to file ID
+  const [reviewingFileId, setReviewingFileId] = useState(null);
 
   useEffect(() => {
     loadProjects();
@@ -48,40 +50,54 @@ function UploadCode() {
   }, [selectedProject]);
 
   const loadProjects = async () => {
+
     try {
+
       const response = await getProjects();
 
       setProjects(response.data);
 
-      // Automatically select the first project
       if (response.data.length > 0) {
         setSelectedProject(response.data[0].id);
       }
 
     } catch (error) {
+
       console.error(error);
       toast.error("Unable to load projects.");
+
     }
+
   };
 
   const loadFiles = async (projectId) => {
+
     try {
+
       const response = await getFilesByProject(projectId);
+
       setFiles(response.data);
+
     } catch (error) {
+
       console.error(error);
       toast.error("Unable to load files.");
+
     }
+
   };
 
   const handleChange = (e) => {
+
     setCodeFile({
       ...codeFile,
       [e.target.name]: e.target.value,
     });
+
   };
 
   const handleUpload = async (e) => {
+
     e.preventDefault();
 
     if (!selectedProject) {
@@ -90,6 +106,7 @@ function UploadCode() {
     }
 
     try {
+
       await uploadCode(selectedProject, codeFile);
 
       toast.success("Code uploaded successfully!");
@@ -101,62 +118,99 @@ function UploadCode() {
       });
 
       loadFiles(selectedProject);
+
     } catch (error) {
+
       console.error(error);
       toast.error("Upload failed.");
+
     }
+
   };
 
   const handleDelete = async (id) => {
+
     if (!window.confirm("Delete this file?")) return;
 
     try {
+
       await deleteCodeFile(id);
 
       toast.success("File deleted successfully!");
 
       loadFiles(selectedProject);
+
     } catch (error) {
+
       console.error(error);
       toast.error("Unable to delete file.");
+
     }
+
   };
 
   const handleView = (file) => {
+
     setSelectedFile(file);
+
     setShowViewModal(true);
+
   };
 
   const handleCloseView = () => {
+
     setSelectedFile(null);
+
     setShowViewModal(false);
+
   };
 
+  // ✅ Updated
   const handleReview = async (fileId) => {
+
     try {
-      setReviewing(true);
+
+      setReviewingFileId(fileId);
 
       const response = await generateAiReview(fileId);
 
       setReview(response.data);
 
       setShowReviewModal(true);
+
+      toast.success("AI Review Generated Successfully!");
+
+      loadFiles(selectedProject);
+
     } catch (error) {
+
       console.error(error);
+
       toast.error("Unable to generate AI review.");
+
     } finally {
-      setReviewing(false);
+
+      setReviewingFileId(null);
+
     }
+
   };
 
   const handleCloseReview = () => {
+
     setShowReviewModal(false);
+
     setReview(null);
+
   };
 
   return (
+
     <DashboardLayout>
-      <h2 className="mb-4">Upload Code</h2>
+
+      <h2 className="mb-4">
+        Upload Code
+      </h2>
 
       <UploadForm
         projects={projects}
@@ -172,7 +226,7 @@ function UploadCode() {
         onView={handleView}
         onDelete={handleDelete}
         onReview={handleReview}
-        reviewing={reviewing}
+        reviewingFileId={reviewingFileId}
       />
 
       <ViewCodeModal
@@ -186,8 +240,11 @@ function UploadCode() {
         handleClose={handleCloseReview}
         review={review}
       />
+
     </DashboardLayout>
+
   );
+
 }
 
 export default UploadCode;

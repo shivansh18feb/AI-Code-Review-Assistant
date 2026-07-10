@@ -3,14 +3,16 @@ function UploadedFilesTable({
   onView,
   onDelete,
   onReview,
-  reviewing,
+  reviewingFileId,
 }) {
   return (
     <div className="card shadow">
       <div className="card-body">
+
         <h4 className="mb-3">Uploaded Files</h4>
 
         <table className="table table-bordered table-hover align-middle">
+
           <thead className="table-dark">
             <tr>
               <th>ID</th>
@@ -22,15 +24,21 @@ function UploadedFilesTable({
           </thead>
 
           <tbody>
+
             {files.length === 0 ? (
+
               <tr>
                 <td colSpan="5" className="text-center">
                   No Files Uploaded
                 </td>
               </tr>
+
             ) : (
+
               files.map((file) => (
+
                 <tr key={file.id}>
+
                   <td>{file.id}</td>
 
                   <td>{file.fileName}</td>
@@ -40,6 +48,7 @@ function UploadedFilesTable({
                   <td>{file.uploadedAt}</td>
 
                   <td>
+
                     <button
                       className="btn btn-info btn-sm me-2"
                       onClick={() => onView(file)}
@@ -49,15 +58,16 @@ function UploadedFilesTable({
 
                     <button
                       className="btn btn-success btn-sm me-2"
-                      disabled={reviewing}
+                      disabled={reviewingFileId === file.id}
                       onClick={() => onReview(file.id)}
                     >
-                      {reviewing ? (
+                      {reviewingFileId === file.id ? (
                         <>
                           <span
                             className="spinner-border spinner-border-sm me-1"
                             role="status"
                           ></span>
+
                           Reviewing...
                         </>
                       ) : (
@@ -71,12 +81,19 @@ function UploadedFilesTable({
                     >
                       Delete
                     </button>
+
                   </td>
+
                 </tr>
+
               ))
+
             )}
+
           </tbody>
+
         </table>
+
       </div>
     </div>
   );

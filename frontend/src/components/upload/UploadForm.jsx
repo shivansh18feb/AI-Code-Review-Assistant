@@ -1,3 +1,20 @@
+import Editor from "@monaco-editor/react";
+
+const getMonacoLanguage = (language) => {
+  switch (language?.toLowerCase()) {
+    case "java":
+      return "java";
+    case "python":
+      return "python";
+    case "javascript":
+      return "javascript";
+    case "c++":
+      return "cpp";
+    default:
+      return "plaintext";
+  }
+};
+
 function UploadForm({
   projects,
   selectedProject,
@@ -12,6 +29,7 @@ function UploadForm({
 
         <form onSubmit={handleUpload}>
 
+          {/* Project Selection */}
           <div className="mb-3">
             <label className="form-label">
               Select Project
@@ -20,14 +38,10 @@ function UploadForm({
             <select
               className="form-select"
               value={selectedProject}
-              onChange={(e) =>
-                setSelectedProject(e.target.value)
-              }
+              onChange={(e) => setSelectedProject(e.target.value)}
               required
             >
-              <option value="">
-                Select Project
-              </option>
+              <option value="">Select Project</option>
 
               {projects.map((project) => (
                 <option
@@ -40,6 +54,7 @@ function UploadForm({
             </select>
           </div>
 
+          {/* File Name */}
           <div className="mb-3">
             <label className="form-label">
               File Name
@@ -56,6 +71,7 @@ function UploadForm({
             />
           </div>
 
+          {/* Programming Language */}
           <div className="mb-3">
             <label className="form-label">
               Programming Language
@@ -68,10 +84,7 @@ function UploadForm({
               onChange={handleChange}
               required
             >
-              <option value="">
-                Select Language
-              </option>
-
+              <option value="">Select Language</option>
               <option>Java</option>
               <option>Python</option>
               <option>JavaScript</option>
@@ -79,28 +92,87 @@ function UploadForm({
             </select>
           </div>
 
+          {/* Monaco Code Editor */}
           <div className="mb-3">
             <label className="form-label">
               Source Code
             </label>
 
-            <textarea
-              rows="12"
-              className="form-control"
-              name="content"
-              value={codeFile.content}
-              onChange={handleChange}
-              placeholder="Paste your source code here..."
-              required
-            />
+            <div
+              style={{
+                border: "1px solid #ced4da",
+                borderRadius: "6px",
+                overflow: "hidden",
+              }}
+            >
+              <Editor
+                height="500px"
+                language={getMonacoLanguage(codeFile.programmingLanguage)}
+                theme="vs-dark"
+                value={codeFile.content}
+                onChange={(value) =>
+                  handleChange({
+                    target: {
+                      name: "content",
+                      value: value || "",
+                    },
+                  })
+                }
+                options={{
+                  minimap: {
+                    enabled: true,
+                  },
+                  automaticLayout: true,
+                  fontSize: 15,
+                  fontLigatures: true,
+                  wordWrap: "on",
+                  scrollBeyondLastLine: false,
+                  lineNumbers: "on",
+                  folding: true,
+                  glyphMargin: true,
+                  formatOnPaste: true,
+                  formatOnType: true,
+                  autoClosingBrackets: "always",
+                  autoClosingQuotes: "always",
+                  bracketPairColorization: {
+                    enabled: true,
+                  },
+                  matchBrackets: "always",
+                  smoothScrolling: true,
+                  contextmenu: true,
+                  mouseWheelZoom: true,
+                  stickyScroll: {
+                    enabled: true,
+                  },
+                  cursorBlinking: "smooth",
+                  cursorSmoothCaretAnimation: "on",
+                  renderWhitespace: "selection",
+                  renderLineHighlight: "all",
+                  tabSize: 4,
+                  padding: {
+                    top: 10,
+                  },
+                  suggestOnTriggerCharacters: true,
+                  quickSuggestions: true,
+                  parameterHints: {
+                    enabled: true,
+                  },
+                  acceptSuggestionOnEnter: "on",
+                  snippetSuggestions: "inline",
+                }}
+              />
+            </div>
           </div>
 
-          <button
-            className="btn btn-primary"
-            type="submit"
-          >
-            Upload Code
-          </button>
+          {/* Upload Button */}
+          <div className="d-flex justify-content-end">
+            <button
+              className="btn btn-primary px-4"
+              type="submit"
+            >
+              Upload Code
+            </button>
+          </div>
 
         </form>
 

@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
 import Login from "../pages/auth/Login";
 import Register from "../pages/auth/Register";
@@ -15,10 +15,24 @@ function AppRoutes() {
     <BrowserRouter>
       <Routes>
 
-        <Route path="/" element={<Login />} />
+        {/* Redirect root to login */}
+        <Route
+          path="/"
+          element={<Navigate to="/login" replace />}
+        />
 
-        <Route path="/register" element={<Register />} />
+        {/* Public Routes */}
+        <Route
+          path="/login"
+          element={<Login />}
+        />
 
+        <Route
+          path="/register"
+          element={<Register />}
+        />
+
+        {/* Protected Routes */}
         <Route
           path="/dashboard"
           element={
@@ -53,6 +67,12 @@ function AppRoutes() {
               <Reviews />
             </ProtectedRoute>
           }
+        />
+
+        {/* If route doesn't exist */}
+        <Route
+          path="*"
+          element={<Navigate to="/login" replace />}
         />
 
       </Routes>

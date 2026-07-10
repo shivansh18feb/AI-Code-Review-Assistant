@@ -3,10 +3,12 @@ import { useNavigate } from "react-router-dom";
 function Navbar() {
   const navigate = useNavigate();
 
+  const userName = localStorage.getItem("userName") || "User";
+
   const handleLogout = () => {
     localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    navigate("/");
+    localStorage.removeItem("userName");
+    navigate("/login");
   };
 
   return (
@@ -15,13 +17,15 @@ function Navbar() {
       style={{ height: "65px" }}
     >
       <div className="container-fluid">
+
         <h4 className="text-white mb-0">
           AI Code Review Assistant
         </h4>
 
         <div className="d-flex align-items-center">
+
           <span className="text-white me-3">
-            Welcome, Shivansh
+            Welcome, {userName}
           </span>
 
           <button
@@ -30,7 +34,9 @@ function Navbar() {
           >
             Logout
           </button>
+
         </div>
+
       </div>
     </nav>
   );
