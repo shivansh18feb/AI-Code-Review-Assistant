@@ -64,4 +64,160 @@ public class OllamaServiceImpl implements OllamaService {
             return false;
         }
     }
+
+    @Override
+    public String generateRefactoring(CodeFile codeFile) {
+
+        String prompt = promptBuilder.buildRefactorPrompt(codeFile);
+
+        OllamaRequest request = new OllamaRequest(
+                ollamaProperties.getModel(),
+                prompt,
+                false
+        );
+
+        try {
+
+            log.info("Sending refactoring request to Ollama...");
+
+            OllamaResponse response = restTemplate.postForObject(
+                    ollamaProperties.getBaseUrl() + ollamaProperties.getGenerateEndpoint(),
+                    request,
+                    OllamaResponse.class
+            );
+
+            if (response == null || response.getResponse() == null) {
+                throw new OllamaUnavailableException("No response received from Ollama");
+            }
+
+            log.info("AI refactoring generated successfully");
+
+            return response.getResponse();
+
+        } catch (Exception ex) {
+
+            log.error("Unable to connect Ollama AI service", ex);
+
+            throw new OllamaUnavailableException(
+                    "Unable to connect to Ollama AI service."
+            );
+        }
+    }
+
+    @Override
+    public String generateQualityScore(CodeFile codeFile) {
+
+        String prompt = promptBuilder.buildQualityScorePrompt(codeFile);
+
+        OllamaRequest request = new OllamaRequest(
+                ollamaProperties.getModel(),
+                prompt,
+                false
+        );
+
+        try {
+
+            log.info("Sending quality score request to Ollama...");
+
+            OllamaResponse response = restTemplate.postForObject(
+                    ollamaProperties.getBaseUrl() + ollamaProperties.getGenerateEndpoint(),
+                    request,
+                    OllamaResponse.class
+            );
+
+            if (response == null || response.getResponse() == null) {
+                throw new OllamaUnavailableException("No response received from Ollama");
+            }
+
+            log.info("Quality score generated successfully");
+
+            return response.getResponse();
+
+        } catch (Exception ex) {
+
+            log.error("Unable to connect to Ollama AI service", ex);
+
+            throw new OllamaUnavailableException(
+                    "Unable to connect to Ollama AI service."
+            );
+        }
+    }
+
+    @Override
+    public String generateUnitTests(String programmingLanguage, String code) {
+
+        String prompt = promptBuilder.buildUnitTestPrompt(programmingLanguage, code);
+
+        OllamaRequest request = new OllamaRequest(
+                ollamaProperties.getModel(),
+                prompt,
+                false
+        );
+
+        try {
+
+            log.info("Sending unit test generation request to Ollama...");
+
+            OllamaResponse response = restTemplate.postForObject(
+                    ollamaProperties.getBaseUrl() + ollamaProperties.getGenerateEndpoint(),
+                    request,
+                    OllamaResponse.class
+            );
+
+            if (response == null || response.getResponse() == null) {
+                throw new OllamaUnavailableException("No response received from Ollama");
+            }
+
+            log.info("Unit tests generated successfully");
+
+            return response.getResponse();
+
+        } catch (Exception ex) {
+
+            log.error("Unable to connect to Ollama AI service", ex);
+
+            throw new OllamaUnavailableException(
+                    "Unable to connect to Ollama AI service."
+            );
+        }
+    }
+
+    @Override
+    public String generateDocumentation(String programmingLanguage, String code) {
+
+        String prompt = promptBuilder.buildDocumentationPrompt(programmingLanguage, code);
+
+        OllamaRequest request = new OllamaRequest(
+                ollamaProperties.getModel(),
+                prompt,
+                false
+        );
+
+        try {
+
+            log.info("Sending documentation generation request to Ollama...");
+
+            OllamaResponse response = restTemplate.postForObject(
+                    ollamaProperties.getBaseUrl() + ollamaProperties.getGenerateEndpoint(),
+                    request,
+                    OllamaResponse.class
+            );
+
+            if (response == null || response.getResponse() == null) {
+                throw new OllamaUnavailableException("No response received from Ollama");
+            }
+
+            log.info("Documentation generated successfully");
+
+            return response.getResponse();
+
+        } catch (Exception ex) {
+
+            log.error("Unable to connect to Ollama AI service", ex);
+
+            throw new OllamaUnavailableException(
+                    "Unable to connect to Ollama AI service."
+            );
+        }
+    }
 }

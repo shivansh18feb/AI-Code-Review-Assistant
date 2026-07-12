@@ -1,24 +1,27 @@
-import { toast } from "react-toastify";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+
 import DashboardLayout from "../../layouts/DashboardLayout";
 
 import UploadForm from "../../components/upload/UploadForm";
 import UploadedFilesTable from "../../components/upload/UploadedFilesTable";
 import ViewCodeModal from "../../components/upload/ViewCodeModal";
-import AiReviewModal from "../../components/review/AiReviewModal";
 
-import { getProjects } from "../../services/projectService";
-import {
-  uploadCode,
-  getFilesByProject,
-  deleteCodeFile,
-} from "../../services/codeFileService";
-import { generateAiReview } from "../../services/reviewService";
+import AiReviewModal from "../../components/review/AiReviewModal";
+import RefactorModal from "../../components/refactor/RefactorModal";
+import QualityScoreModal from "../../components/quality/QualityScoreModal";
+import UnitTestModal from "../../components/review/UnitTestModal";
+import DocumentationModal from "../../components/documentation/DocumentationModal";
+
+import useProjects from "../../hooks/useProjects";
+import useCodeFiles from "../../hooks/useCodeFiles";
+import useAiReview from "../../hooks/useAiReview";
+import useRefactor from "../../hooks/useRefactor";
+import useQualityScore from "../../hooks/useQualityScore";
+import useViewCode from "../../hooks/useViewCode";
+import useUnitTests from "../../hooks/useUnitTests";
+import useDocumentation from "../../hooks/useDocumentation";
 
 function UploadCode() {
-
-  const [projects, setProjects] = useState([]);
-  const [selectedProject, setSelectedProject] = useState("");
 
   const [codeFile, setCodeFile] = useState({
     fileName: "",
@@ -26,186 +29,122 @@ function UploadCode() {
     content: "",
   });
 
-  const [files, setFiles] =useState([]);
+  // =========================
+  // Projects
+  // =========================
+  const {
+    projects,
+    selectedProject,
+    setSelectedProject,
+  } = useProjects();
 
-  const [showViewModal, setShowViewModal] = useState(false);
-  const [selectedFile, setSelectedFile] = useState(null);
+  // =========================
+  // Code Files
+  // =========================
+  const {
+    files,
+    handleUpload,
+    handleDelete,
+  } = useCodeFiles(selectedProject);
 
-  const [showReviewModal, setShowReviewModal] = useState(false);
-  const [review, setReview] = useState(null);
+  // =========================
+  // View Code
+  // =========================
+  const {
+    showViewModal,
+    selectedFile,
+    handleView,
+    handleCloseView,
+  } = useViewCode();
 
-  // ✅ Changed from boolean to file ID
-  const [reviewingFileId, setReviewingFileId] = useState(null);
+  // =========================
+  // AI Review
+  // =========================
+  const {
+    review,
+    showReviewModal,
+    reviewingFileId,
+    handleReview,
+    handleCloseReview,
+  } = useAiReview();
 
-  useEffect(() => {
-    loadProjects();
-  }, []);
+  // =========================
+  // AI Refactor
+  // =========================
+  const {
+    refactorResult,
+    showRefactorModal,
+    refactoringFileId,
+    handleRefactor,
+    handleCloseRefactor,
+    handleCopyRefactoredCode,
+    handleDownloadRefactoredCode,
+  } = useRefactor();
 
-  useEffect(() => {
-    if (selectedProject) {
-      loadFiles(selectedProject);
-    } else {
-      setFiles([]);
-    }
-  }, [selectedProject]);
+  // =========================
+  // Quality Score
+  // =========================
+  const {
+    qualityScore,
+    showQualityModal,
+    qualityScoringFileId,
+    handleQualityScore,
+    handleCloseQualityModal,
+  } = useQualityScore();
 
-  const loadProjects = async () => {
+  // =========================
+  // Unit Tests
+  // =========================
+  const {
+    unitTestResult,
+    showUnitTestModal,
+    generatingUnitTestFileId,
+    handleGenerateUnitTests,
+    handleCloseUnitTests,
+    handleCopyUnitTests,
+    handleDownloadUnitTests,
+  } = useUnitTests();
 
-    try {
+  // =========================
+  // Documentation
+  // =========================
+  const {
+    documentationResult,
+    showDocumentationModal,
+    generatingDocumentationFileId,
+    handleGenerateDocumentation,
+    handleCloseDocumentation,
+    handleCopyDocumentation,
+    handleDownloadDocumentation,
+  } = useDocumentation();
 
-      const response = await getProjects();
-
-      setProjects(response.data);
-
-      if (response.data.length > 0) {
-        setSelectedProject(response.data[0].id);
-      }
-
-    } catch (error) {
-
-      console.error(error);
-      toast.error("Unable to load projects.");
-
-    }
-
-  };
-
-  const loadFiles = async (projectId) => {
-
-    try {
-
-      const response = await getFilesByProject(projectId);
-
-      setFiles(response.data);
-
-    } catch (error) {
-
-      console.error(error);
-      toast.error("Unable to load files.");
-
-    }
-
-  };
-
+  // =========================
+  // Form Handling
+  // =========================
   const handleChange = (e) => {
-
     setCodeFile({
       ...codeFile,
       [e.target.name]: e.target.value,
     });
-
   };
 
-  const handleUpload = async (e) => {
+  const onUpload = async (e) => {
 
     e.preventDefault();
 
-    if (!selectedProject) {
-      toast.warning("Please select a project.");
-      return;
-    }
-
-    try {
-
-      await uploadCode(selectedProject, codeFile);
-
-      toast.success("Code uploaded successfully!");
-
-      setCodeFile({
-        fileName: "",
-        programmingLanguage: "",
-        content: "",
-      });
-
-      loadFiles(selectedProject);
-
-    } catch (error) {
-
-      console.error(error);
-      toast.error("Upload failed.");
-
-    }
-
-  };
-
-  const handleDelete = async (id) => {
-
-    if (!window.confirm("Delete this file?")) return;
-
-    try {
-
-      await deleteCodeFile(id);
-
-      toast.success("File deleted successfully!");
-
-      loadFiles(selectedProject);
-
-    } catch (error) {
-
-      console.error(error);
-      toast.error("Unable to delete file.");
-
-    }
-
-  };
-
-  const handleView = (file) => {
-
-    setSelectedFile(file);
-
-    setShowViewModal(true);
-
-  };
-
-  const handleCloseView = () => {
-
-    setSelectedFile(null);
-
-    setShowViewModal(false);
-
-  };
-
-  // ✅ Updated
-  const handleReview = async (fileId) => {
-
-    try {
-
-      setReviewingFileId(fileId);
-
-      const response = await generateAiReview(fileId);
-
-      setReview(response.data);
-
-      setShowReviewModal(true);
-
-      toast.success("AI Review Generated Successfully!");
-
-      loadFiles(selectedProject);
-
-    } catch (error) {
-
-      console.error(error);
-
-      toast.error("Unable to generate AI review.");
-
-    } finally {
-
-      setReviewingFileId(null);
-
-    }
-
-  };
-
-  const handleCloseReview = () => {
-
-    setShowReviewModal(false);
-
-    setReview(null);
+    await handleUpload(
+      codeFile,
+      () =>
+        setCodeFile({
+          fileName: "",
+          programmingLanguage: "",
+          content: "",
+        })
+    );
 
   };
 
   return (
-
     <DashboardLayout>
 
       <h2 className="mb-4">
@@ -218,7 +157,7 @@ function UploadCode() {
         setSelectedProject={setSelectedProject}
         codeFile={codeFile}
         handleChange={handleChange}
-        handleUpload={handleUpload}
+        handleUpload={onUpload}
       />
 
       <UploadedFilesTable
@@ -226,7 +165,15 @@ function UploadCode() {
         onView={handleView}
         onDelete={handleDelete}
         onReview={handleReview}
+        onRefactor={handleRefactor}
+        onQualityScore={handleQualityScore}
+        onGenerateUnitTests={handleGenerateUnitTests}
+        onGenerateDocumentation={handleGenerateDocumentation}
         reviewingFileId={reviewingFileId}
+        refactoringFileId={refactoringFileId}
+        qualityScoringFileId={qualityScoringFileId}
+        generatingUnitTestFileId={generatingUnitTestFileId}
+        generatingDocumentationFileId={generatingDocumentationFileId}
       />
 
       <ViewCodeModal
@@ -241,8 +188,38 @@ function UploadCode() {
         review={review}
       />
 
-    </DashboardLayout>
+      <RefactorModal
+        show={showRefactorModal}
+        onHide={handleCloseRefactor}
+        loading={refactoringFileId !== null}
+        refactorResult={refactorResult}
+        onCopy={handleCopyRefactoredCode}
+        onDownload={handleDownloadRefactoredCode}
+      />
 
+      <QualityScoreModal
+        show={showQualityModal}
+        onHide={handleCloseQualityModal}
+        qualityScore={qualityScore}
+      />
+
+      <UnitTestModal
+        show={showUnitTestModal}
+        handleClose={handleCloseUnitTests}
+        result={unitTestResult}
+        onCopy={handleCopyUnitTests}
+        onDownload={handleDownloadUnitTests}
+      />
+
+      <DocumentationModal
+        show={showDocumentationModal}
+        handleClose={handleCloseDocumentation}
+        result={documentationResult}
+        onCopy={handleCopyDocumentation}
+        onDownload={handleDownloadDocumentation}
+      />
+
+    </DashboardLayout>
   );
 
 }
