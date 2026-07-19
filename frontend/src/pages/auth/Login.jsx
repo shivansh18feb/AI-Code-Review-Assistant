@@ -20,6 +20,9 @@ function Login() {
             const response = await loginUser(data);
 
             localStorage.setItem("token", response.token);
+            if (response.userId) localStorage.setItem("userId", response.userId);
+            if (response.userName) localStorage.setItem("userName", response.userName);
+            if (response.role) localStorage.setItem("role", response.role);
 
             toast.success(response.message);
 
@@ -103,8 +106,12 @@ function Login() {
 
                 <p className="text-center mt-3">
                     Don't have an account?{" "}
-                    <Link to="/register">
-                        Register
+                    <Link to="/register">Register</Link>
+                </p>
+
+                <p className="text-center mt-1">
+                    <Link to="/reset-password" className="text-muted small">
+                        Forgot your password?
                     </Link>
                 </p>
 

@@ -1,4 +1,7 @@
 import { useState } from "react";
+import { toast } from "react-toastify";
+import { getCombinedAnalysis } from "../../services/analysisService";
+import { generateCombinedReportPdf } from "../../utils/reportGenerator";
 
 import DashboardLayout from "../../layouts/DashboardLayout";
 
@@ -20,6 +23,14 @@ import useQualityScore from "../../hooks/useQualityScore";
 import useViewCode from "../../hooks/useViewCode";
 import useUnitTests from "../../hooks/useUnitTests";
 import useDocumentation from "../../hooks/useDocumentation";
+import useComplexity from "../../hooks/useComplexity";
+import ComplexityModal from "../../components/complexity/ComplexityModal";
+import useCheckstyle from "../../hooks/useCheckstyle";
+import CheckstyleModal from "../../components/checkstyle/CheckstyleModal";
+import usePmd from "../../hooks/usePmd";
+import PmdModal from "../../components/pmd/PmdModal";
+import useSpotBugs from "../../hooks/useSpotBugs";
+import SpotBugsModal from "../../components/spotbugs/SpotBugsModal";
 
 function UploadCode() {
 
@@ -44,6 +55,8 @@ function UploadCode() {
   const {
     files,
     handleUpload,
+    handleUploadZip,
+    zipUploading,
     handleDelete,
   } = useCodeFiles(selectedProject);
 
@@ -93,6 +106,17 @@ function UploadCode() {
   } = useQualityScore();
 
   // =========================
+  // Complexity Analysis
+  // =========================
+  const {
+    complexity,
+    showComplexityModal,
+    loadingComplexityFileId,
+    handleComplexity,
+    handleCloseComplexity,
+  } = useComplexity();
+
+  // =========================
   // Unit Tests
   // =========================
   const {
@@ -117,6 +141,58 @@ function UploadCode() {
     handleCopyDocumentation,
     handleDownloadDocumentation,
   } = useDocumentation();
+
+  // =========================
+  // Checkstyle
+  // =========================
+  const {
+    checkstyleResult,
+    showCheckstyleModal,
+    loadingCheckstyleFileId,
+    handleCheckstyle,
+    handleCloseCheckstyle,
+  } = useCheckstyle();
+
+  // =========================
+  // PMD
+  // =========================
+  const {
+    pmdResult,
+    showPmdModal,
+    loadingPmdFileId,
+    handlePmd,
+    handleClosePmd,
+  } = usePmd();
+
+  // =========================
+  // SpotBugs
+  // =========================
+  const {
+    spotBugsResult,
+    showSpotBugsModal,
+    loadingSpotBugsFileId,
+    handleSpotBugs,
+    handleCloseSpotBugs,
+  } = useSpotBugs();
+
+  // =========================
+  // Combined PDF Report
+  // =========================
+  const [loadingCombinedReportFileId, setLoadingCombinedReportFileId] = useState(null);
+
+  const handleCombinedReport = async (fileId) => {
+    setLoadingCombinedReportFileId(fileId);
+    try {
+      const data = await getCombinedAnalysis(fileId);
+      generateCombinedReportPdf(data);
+      toast.success("PDF Report generated successfully!");
+    } catch (error) {
+      console.error(error);
+      toast.error("Failed to generate combined PDF report.");
+    } finally {
+      setLoadingCombinedReportFileId(null);
+    }
+  };
 
   // =========================
   // Form Handling
@@ -158,22 +234,34 @@ function UploadCode() {
         codeFile={codeFile}
         handleChange={handleChange}
         handleUpload={onUpload}
+        handleUploadZip={handleUploadZip}
+        zipUploading={zipUploading}
       />
 
       <UploadedFilesTable
-        files={files}
-        onView={handleView}
-        onDelete={handleDelete}
-        onReview={handleReview}
-        onRefactor={handleRefactor}
-        onQualityScore={handleQualityScore}
-        onGenerateUnitTests={handleGenerateUnitTests}
-        onGenerateDocumentation={handleGenerateDocumentation}
-        reviewingFileId={reviewingFileId}
-        refactoringFileId={refactoringFileId}
-        qualityScoringFileId={qualityScoringFileId}
-        generatingUnitTestFileId={generatingUnitTestFileId}
-        generatingDocumentationFileId={generatingDocumentationFileId}
+      files={files}
+      onView={handleView}
+      onDelete={handleDelete}
+      onReview={handleReview}
+      onRefactor={handleRefactor}
+      onQualityScore={handleQualityScore}
+      onComplexity={handleComplexity}
+      onCheckstyle={handleCheckstyle}
+      onPmd={handlePmd}
+      onSpotBugs={handleSpotBugs}
+      onGenerateUnitTests={handleGenerateUnitTests}
+      onGenerateDocumentation={handleGenerateDocumentation}
+      onCombinedReport={handleCombinedReport}
+      reviewingFileId={reviewingFileId}
+      refactoringFileId={refactoringFileId}
+      qualityScoringFileId={qualityScoringFileId}
+      loadingComplexityFileId={loadingComplexityFileId}
+      loadingCheckstyleFileId={loadingCheckstyleFileId}
+      loadingPmdFileId={loadingPmdFileId}
+      loadingSpotBugsFileId={loadingSpotBugsFileId}
+      generatingUnitTestFileId={generatingUnitTestFileId}
+      generatingDocumentationFileId={generatingDocumentationFileId}
+      loadingCombinedReportFileId={loadingCombinedReportFileId}
       />
 
       <ViewCodeModal
@@ -201,6 +289,30 @@ function UploadCode() {
         show={showQualityModal}
         onHide={handleCloseQualityModal}
         qualityScore={qualityScore}
+      />
+
+      <ComplexityModal
+        show={showComplexityModal}
+        onHide={handleCloseComplexity}
+        complexity={complexity}
+      />
+
+      <CheckstyleModal
+      show={showCheckstyleModal}
+      handleClose={handleCloseCheckstyle}
+      result={checkstyleResult}
+      />
+
+      <PmdModal
+        show={showPmdModal}
+        handleClose={handleClosePmd}
+        result={pmdResult}
+      />
+
+      <SpotBugsModal
+        show={showSpotBugsModal}
+        handleClose={handleCloseSpotBugs}
+        result={spotBugsResult}
       />
 
       <UnitTestModal

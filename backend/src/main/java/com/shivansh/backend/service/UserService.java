@@ -1,6 +1,7 @@
 package com.shivansh.backend.service;
 
 import com.shivansh.backend.dto.request.LoginRequestDto;
+import com.shivansh.backend.dto.request.ResetPasswordRequest;
 import com.shivansh.backend.dto.response.LoginResponseDto;
 import com.shivansh.backend.dto.request.UserRequestDto;
 import com.shivansh.backend.dto.response.UserResponseDto;
@@ -15,4 +16,5 @@ public interface UserService {
     UserResponseDto updateUser(Long id, UserRequestDto user);
     void deleteUser(Long id);
     LoginResponseDto loginUser(LoginRequestDto user);
+    void resetPassword(ResetPasswordRequest request);
 }

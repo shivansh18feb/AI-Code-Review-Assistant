@@ -11,7 +11,10 @@ const getMonacoLanguage = (language) => {
     case "javascript":
       return "javascript";
     case "c++":
+    case "cpp":
       return "cpp";
+    case "c":
+      return "c";
     default:
       return "plaintext";
   }

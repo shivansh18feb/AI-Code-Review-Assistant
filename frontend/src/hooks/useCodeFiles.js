@@ -5,11 +5,13 @@ import {
   uploadCode,
   getFilesByProject,
   deleteCodeFile,
+  uploadZip,
 } from "../services/codeFileService";
 
 function useCodeFiles(selectedProject) {
 
   const [files, setFiles] = useState([]);
+  const [zipUploading, setZipUploading] = useState(false);
 
   useEffect(() => {
 
@@ -73,6 +75,26 @@ function useCodeFiles(selectedProject) {
 
   };
 
+  const handleUploadZip = async (file) => {
+    if (!selectedProject) {
+      toast.warning("Please select a project.");
+      return false;
+    }
+    setZipUploading(true);
+    try {
+      await uploadZip(selectedProject, file);
+      toast.success("ZIP file uploaded and parsed successfully!");
+      loadFiles(selectedProject);
+      return true;
+    } catch (error) {
+      console.error(error);
+      toast.error("ZIP upload failed. Ensure it contains source code files.");
+      return false;
+    } finally {
+      setZipUploading(false);
+    }
+  };
+
   const handleDelete = async (id) => {
 
     if (!window.confirm("Delete this file?")) return;
@@ -102,6 +124,10 @@ function useCodeFiles(selectedProject) {
     loadFiles,
 
     handleUpload,
+
+    handleUploadZip,
+
+    zipUploading,
 
     handleDelete,
 

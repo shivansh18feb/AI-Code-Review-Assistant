@@ -1,13 +1,25 @@
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { useEffect, useState } from "react";
 
 function Navbar() {
   const navigate = useNavigate();
-
   const userName = localStorage.getItem("userName") || "User";
+
+  // Dark / Light theme
+  const [dark, setDark] = useState(() => {
+    return localStorage.getItem("theme") === "dark";
+  });
+
+  useEffect(() => {
+    document.body.setAttribute("data-bs-theme", dark ? "dark" : "light");
+    localStorage.setItem("theme", dark ? "dark" : "light");
+  }, [dark]);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
     localStorage.removeItem("userName");
+    localStorage.removeItem("userId");
+    localStorage.removeItem("role");
     navigate("/login");
   };
 
@@ -17,26 +29,32 @@ function Navbar() {
       style={{ height: "65px" }}
     >
       <div className="container-fluid">
+        <h4 className="text-white mb-0">🤖 AI Code Review Assistant</h4>
 
-        <h4 className="text-white mb-0">
-          AI Code Review Assistant
-        </h4>
+        <div className="d-flex align-items-center gap-3">
 
-        <div className="d-flex align-items-center">
-
-          <span className="text-white me-3">
-            Welcome, {userName}
-          </span>
-
+          {/* Theme toggle */}
           <button
-            className="btn btn-danger"
-            onClick={handleLogout}
+            className="btn btn-sm btn-outline-light"
+            title="Toggle dark/light mode"
+            onClick={() => setDark((d) => !d)}
           >
-            Logout
+            {dark ? "☀ Light" : "🌙 Dark"}
           </button>
 
-        </div>
+          {/* Profile link */}
+          <Link
+            to="/profile"
+            className="text-white text-decoration-none"
+            title="My Profile"
+          >
+            👤 {userName}
+          </Link>
 
+          <button className="btn btn-danger btn-sm" onClick={handleLogout}>
+            Logout
+          </button>
+        </div>
       </div>
     </nav>
   );

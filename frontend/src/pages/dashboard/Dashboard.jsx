@@ -1,6 +1,15 @@
 import { useEffect, useState } from "react";
 import DashboardLayout from "../../layouts/DashboardLayout";
 import { getDashboardStats } from "../../services/dashboardService";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip as RechartsTooltip,
+  ResponsiveContainer
+} from "recharts";
 
 function Dashboard() {
   const [stats, setStats] = useState({
@@ -102,6 +111,35 @@ function Dashboard() {
           </div>
         </div>
 
+      </div>
+
+      {/* User Activity Chart */}
+      <div className="row">
+        <div className="col-12">
+          <div className="card shadow border-0">
+            <div className="card-body">
+              <h5 className="card-title text-center mb-4">Your Activity Overview</h5>
+              <div style={{ width: "100%", height: 350 }}>
+                <ResponsiveContainer>
+                  <BarChart
+                    data={[
+                      { name: 'Projects', count: stats.totalProjects, fill: '#0d6efd' },
+                      { name: 'Files Uploaded', count: stats.totalFiles, fill: '#198754' },
+                      { name: 'AI Reviews', count: stats.totalReviews, fill: '#dc3545' }
+                    ]}
+                    margin={{ top: 20, right: 30, left: 0, bottom: 5 }}
+                  >
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="name" />
+                    <YAxis allowDecimals={false} />
+                    <RechartsTooltip cursor={{fill: 'transparent'}} />
+                    <Bar dataKey="count" name="Total Count" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </DashboardLayout>
   );

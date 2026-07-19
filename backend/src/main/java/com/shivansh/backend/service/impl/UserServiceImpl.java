@@ -2,6 +2,7 @@ package com.shivansh.backend.service.impl;
 
 import com.shivansh.backend.dto.request.LoginRequestDto;
 import com.shivansh.backend.dto.response.LoginResponseDto;
+import com.shivansh.backend.dto.request.ResetPasswordRequest;
 import com.shivansh.backend.dto.request.UserRequestDto;
 import com.shivansh.backend.dto.response.UserResponseDto;
 import com.shivansh.backend.entity.Role;
@@ -71,7 +72,8 @@ public class UserServiceImpl implements UserService {
         return new UserResponseDto(
                 user.getId(),
                 user.getName(),
-                user.getEmail()
+                user.getEmail(),
+                user.getRole() != null ? user.getRole().name() : "USER"
         );
     }
 
@@ -94,6 +96,19 @@ public class UserServiceImpl implements UserService {
         }
 
         String token = jwtService.generateToken(user.getEmail());
-        return new LoginResponseDto(token, "Login Successful");
+        LoginResponseDto dto = new LoginResponseDto(token, "Login Successful", user.getId(), user.getName());
+        dto.setRole(user.getRole() != null ? user.getRole().name() : "USER");
+        return dto;
+    }
+
+    @Override
+    public void resetPassword(ResetPasswordRequest request) {
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            throw new RuntimeException("Passwords do not match");
+        }
+        User user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new RuntimeException("No account found with that email"));
+        user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+        userRepository.save(user);
     }
 }

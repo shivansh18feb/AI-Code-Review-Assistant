@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API = "http://localhost:8080/api";
+const API = import.meta.env.VITE_API_URL || "http://localhost:8080/api";
 
 const getToken = () => {
   return localStorage.getItem("token");
@@ -35,6 +35,21 @@ export const deleteCodeFile = async (fileId) => {
     {
       headers: {
         Authorization: `Bearer ${getToken()}`,
+      },
+    }
+  );
+};
+
+export const uploadZip = async (projectId, file) => {
+  const formData = new FormData();
+  formData.append("file", file);
+  return axios.post(
+    `${API}/projects/${projectId}/upload-zip`,
+    formData,
+    {
+      headers: {
+        Authorization: `Bearer ${getToken()}`,
+        "Content-Type": "multipart/form-data",
       },
     }
   );

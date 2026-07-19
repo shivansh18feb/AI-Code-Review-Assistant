@@ -13,6 +13,15 @@ import com.shivansh.backend.service.CodeFileService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import com.shivansh.backend.upload.dto.ExtractedFileDto;
+import com.shivansh.backend.upload.dto.ZipUploadResponse;
+import com.shivansh.backend.upload.service.ProjectScannerService;
+import com.shivansh.backend.upload.service.ZipExtractionService;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
 
 import java.util.List;
 
@@ -24,6 +33,8 @@ public class CodeFileServiceImpl implements CodeFileService {
     private final CodeFileRepository codeFileRepository;
     private final ProjectRepository projectRepository;
     private final ReviewRepository reviewRepository;
+    private final ZipExtractionService zipExtractionService;
+    private final ProjectScannerService projectScannerService;
 
 
     @Override
@@ -48,7 +59,8 @@ public class CodeFileServiceImpl implements CodeFileService {
     }
 
     @Override
-    public CodeFileResponse uploadCode(Long projectId, CodeFileRequest request){
+    public CodeFileResponse uploadCode(Long projectId, CodeFileRequest request) {
+
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() ->
                         new ProjectNotFoundException("Project not found with id: " + projectId));
@@ -56,25 +68,78 @@ public class CodeFileServiceImpl implements CodeFileService {
         CodeFile codeFile = new CodeFile();
 
         codeFile.setFileName(request.getFileName());
+        codeFile.setRelativePath(request.getFileName());   // Added
         codeFile.setProgrammingLanguage(request.getProgrammingLanguage());
         codeFile.setContent(request.getContent());
         codeFile.setProject(project);
 
         CodeFile savedFile = codeFileRepository.save(codeFile);
-        log.info("Code file has been saved with id: {}", savedFile.getId());
+
+        log.info("Code uploaded successfully: {}", savedFile.getFileName());
 
         return mapToResponse(savedFile);
     }
 
-    private CodeFileResponse mapToResponse(CodeFile codeFile){
+    private CodeFileResponse mapToResponse(CodeFile codeFile) {
+
         return CodeFileResponse.builder()
                 .id(codeFile.getId())
                 .fileName(codeFile.getFileName())
+                .relativePath(codeFile.getRelativePath())   // Added
                 .programmingLanguage(codeFile.getProgrammingLanguage())
                 .content(codeFile.getContent())
                 .uploadedAt(codeFile.getCreatedAt())
                 .projectId(codeFile.getProject().getId())
                 .build();
+    }
+
+    @Override
+    public ZipUploadResponse uploadZip(Long projectId, MultipartFile zipFile) throws IOException {
+
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() ->
+                        new ProjectNotFoundException("Project not found with id: " + projectId));
+
+        File extractedDirectory = zipExtractionService.extract(zipFile);
+
+        List<ExtractedFileDto> extractedFiles =
+                projectScannerService.scanProject(extractedDirectory);
+
+        List<ExtractedFileDto> savedFiles = new ArrayList<>();
+
+        int ignoredFiles = 0;
+
+        for (ExtractedFileDto dto : extractedFiles) {
+
+            try {
+
+                CodeFile codeFile = new CodeFile();
+
+                codeFile.setFileName(dto.getFileName());
+                codeFile.setRelativePath(dto.getRelativePath());   // <-- Add this line
+                codeFile.setProgrammingLanguage(dto.getLanguage());
+                codeFile.setContent(dto.getContent());
+                codeFile.setProject(project);
+
+                codeFileRepository.save(codeFile);
+
+                savedFiles.add(dto);
+
+            } catch (Exception e) {
+
+                ignoredFiles++;
+
+                log.error("Failed to save file: {}", dto.getFileName(), e);
+
+            }
+        }
+
+        return new ZipUploadResponse(
+                extractedFiles.size(),
+                savedFiles.size(),
+                ignoredFiles,
+                savedFiles
+        );
     }
 
 }

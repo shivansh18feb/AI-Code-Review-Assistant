@@ -1,0 +1,30 @@
+databases:
+  - name: ai-code-review-db
+    databaseName: ai_code_review
+    user: postgres
+    plan: free
+
+services:
+  - type: web
+    name: ai-code-review-backend
+    env: docker
+    plan: free
+    dockerContext: ./backend
+    dockerfilePath: ./backend/Dockerfile
+    envVars:
+      - key: SPRING_DATASOURCE_URL
+        fromDatabase:
+          name: ai-code-review-db
+          property: connectionString
+      - key: SPRING_DATASOURCE_USERNAME
+        fromDatabase:
+          name: ai-code-review-db
+          property: user
+      - key: SPRING_DATASOURCE_PASSWORD
+        fromDatabase:
+          name: ai-code-review-db
+          property: password
+      - key: OLLAMA_BASE_URL
+        value: "https://your-ollama-instance-url" # Update this to your hosted Ollama instance URL if applicable
+      - key: PORT
+        value: "8080"

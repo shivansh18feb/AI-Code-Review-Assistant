@@ -5,14 +5,24 @@ function UploadedFilesTable({
   onReview,
   onRefactor,
   onQualityScore,
+  onComplexity,
+  onCheckstyle,
+  onPmd,
+  onSpotBugs,
   onGenerateUnitTests,
   onGenerateDocumentation,
+  onCombinedReport,
   reviewingFileId,
   refactoringFileId,
   qualityScoringFileId,
+  loadingComplexityFileId,
+  loadingCheckstyleFileId,
+  loadingPmdFileId,
+  loadingSpotBugsFileId,
   generatingUnitTestFileId,
   generatingDocumentationFileId,
-}) {
+  loadingCombinedReportFileId,
+}){
   return (
     <div className="card shadow">
       <div className="card-body">
@@ -25,6 +35,7 @@ function UploadedFilesTable({
             <tr>
               <th>ID</th>
               <th>File Name</th>
+              <th>Relative Path</th>
               <th>Language</th>
               <th>Uploaded At</th>
               <th width="750">Actions</th>
@@ -36,7 +47,7 @@ function UploadedFilesTable({
             {files.length === 0 ? (
 
               <tr>
-                <td colSpan="5" className="text-center">
+                <td colSpan="6" className="text-center">
                   No Files Uploaded
                 </td>
               </tr>
@@ -51,9 +62,11 @@ function UploadedFilesTable({
 
                   <td>{file.fileName}</td>
 
+                  <td className="text-muted"><code>{file.relativePath || file.fileName}</code></td>
+
                   <td>{file.programmingLanguage}</td>
 
-                  <td>{file.uploadedAt}</td>
+                  <td>{new Date(file.uploadedAt).toLocaleString()}</td>
 
                   <td>
 
@@ -122,6 +135,82 @@ function UploadedFilesTable({
                       )}
                     </button>
 
+                    {/* Complexity */}
+                    <button
+                      className="btn btn-secondary btn-sm me-2 mb-1"
+                      disabled={loadingComplexityFileId === file.id}
+                      onClick={() => onComplexity(file.id)}
+                    >
+                      {loadingComplexityFileId === file.id ? (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm me-1"
+                            role="status"
+                          ></span>
+                          Analyzing...
+                        </>
+                      ) : (
+                        "Complexity"
+                      )}
+                    </button>
+
+                    {/* Checkstyle */}
+                    <button
+                      className="btn btn-dark btn-sm me-2 mb-1"
+                      disabled={loadingCheckstyleFileId === file.id}
+                      onClick={() => onCheckstyle(file.id)}
+                    >
+                      {loadingCheckstyleFileId === file.id ? (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm me-1"
+                            role="status"
+                          ></span>
+                          Checking...
+                        </>
+                      ) : (
+                        "Checkstyle"
+                      )}
+                    </button>
+
+                    {/* PMD */}
+                    <button
+                      className="btn btn-outline-warning btn-sm me-2 mb-1"
+                      disabled={loadingPmdFileId === file.id}
+                      onClick={() => onPmd(file.id)}
+                    >
+                      {loadingPmdFileId === file.id ? (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm me-1"
+                            role="status"
+                          ></span>
+                          Running PMD...
+                        </>
+                      ) : (
+                        "PMD"
+                      )}
+                    </button>
+
+                    {/* SpotBugs */}
+                    <button
+                      className="btn btn-outline-danger btn-sm me-2 mb-1"
+                      disabled={loadingSpotBugsFileId === file.id}
+                      onClick={() => onSpotBugs(file.id)}
+                    >
+                      {loadingSpotBugsFileId === file.id ? (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm me-1"
+                            role="status"
+                          ></span>
+                          Scanning...
+                        </>
+                      ) : (
+                        "SpotBugs"
+                      )}
+                    </button>
+
                     {/* Generate Unit Tests */}
                     <button
                       className="btn btn-secondary btn-sm me-2 mb-1"
@@ -157,6 +246,25 @@ function UploadedFilesTable({
                         </>
                       ) : (
                         "Documentation"
+                      )}
+                    </button>
+
+                    {/* Combined PDF Report */}
+                    <button
+                      className="btn btn-primary btn-sm me-2 mb-1"
+                      disabled={loadingCombinedReportFileId === file.id}
+                      onClick={() => onCombinedReport(file.id)}
+                    >
+                      {loadingCombinedReportFileId === file.id ? (
+                        <>
+                          <span
+                            className="spinner-border spinner-border-sm me-1"
+                            role="status"
+                          ></span>
+                          Creating PDF...
+                        </>
+                      ) : (
+                        "📄 Combined PDF"
                       )}
                     </button>
 

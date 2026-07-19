@@ -43,4 +43,7 @@ public class CodeFile {
     cascade = CascadeType.ALL,
     orphanRemoval = true)
     private List<Review> reviews = new ArrayList<>();
+
+    @Column(length = 500)
+    private String relativePath;
 }

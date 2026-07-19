@@ -1,6 +1,7 @@
 package com.shivansh.backend.controller;
 
 import com.shivansh.backend.dto.request.LoginRequestDto;
+import com.shivansh.backend.dto.request.ResetPasswordRequest;
 import com.shivansh.backend.dto.response.LoginResponseDto;
 import com.shivansh.backend.dto.request.UserRequestDto;
 import com.shivansh.backend.dto.response.UserResponseDto;
@@ -52,5 +53,11 @@ public class UserController {
     @PostMapping("/login")
     public LoginResponseDto loginUser(@Valid @RequestBody LoginRequestDto user) {
         return userService.loginUser(user);
+    }
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<String> resetPassword(@Valid @RequestBody ResetPasswordRequest request) {
+        userService.resetPassword(request);
+        return ResponseEntity.ok("Password reset successfully");
     }
 }

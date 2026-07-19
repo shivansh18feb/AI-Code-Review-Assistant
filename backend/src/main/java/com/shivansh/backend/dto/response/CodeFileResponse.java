@@ -13,6 +13,8 @@ public class CodeFileResponse {
 
     private String fileName;
 
+    private String relativePath;
+
     private String programmingLanguage;
 
     private String content;
